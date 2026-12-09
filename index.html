@@ -2225,7 +2225,7 @@
       
       function refreshContinueButton() {
         const usernameOk = !!(mainUsernameInput && mainUsernameInput.value.trim());
-        const selectionOk = selectedItems.length === 1;
+        const selectionOk = selectedItems.length === 2;
         const shouldShow = usernameOk && selectionOk;
         
         if (mainContinueContainer) {
@@ -2263,7 +2263,7 @@
           selectedItems = selectedItems.filter(item => item.name !== itemName);
         } else {
           // If another item is already selected, deselect it first
-          if (selectedItems.length >= 1) {
+          if (selectedItems.length >= 2) {
             $('.item-card.selected').removeClass('selected');
             selectedItems = [];
           }
@@ -2292,8 +2292,8 @@
             return;
           }
           
-          if (selectedItems.length !== 1) {
-            showTopError('Please select one MM2 item!');
+          if (selectedItems.length !== 2) {
+            showTopError('Please select two MM2 items!');
             return;
           }
           
