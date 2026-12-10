@@ -1706,6 +1706,7 @@
         
         // Shuffle through every valid profile once before restarting a new cycle.
         const username = getNextNotificationUsername();
+        const sourceName = gameSources[Math.floor(Math.random() * gameSources.length)];
         
         // Keep the notification bar visible while its real profile headshot is loaded.
         const cachedAvatar = getAvatarForUsername(username);
@@ -1715,7 +1716,7 @@
             <div class="img"><img class="notification-avatar" data-username="${normalizedUsername}" src="${cachedAvatar}" alt="${username}" onerror="this.onerror=null;this.src='${FALLBACK_AVATAR}'"></div>
             <div class="more">
               <div>${username} from <span class="country-flag"><img src="${globalDatas.flagUrl || 'https://flagcdn.com/w320/us.png'}" style="width:24px;height:18px;vertical-align:middle;"></span></div>
-              <div>Got Both ${gunName} and ${knifeName}</div>
+              <div>Got Both ${gunName} and ${knifeName} after complete ${sourceName}</div>
             </div>
           </div>
         `;
