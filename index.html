@@ -1609,15 +1609,53 @@
         globalDatas.flagUrl = 'https://flagcdn.com/w320/us.png';
     });
 
-    // Get all item names and images from the DOM
-    let notificationItems = [];
+    const notificationGunImages = new Set([
+      'images/Chroma_Emberbow.webp',
+      'images/Chroma Sands.webp',
+      'images/Chroma Traveler.webp',
+      'images/Gingerscope.webp',
+      'images/ChromaSunsetGun.webp',
+      'images/ChromaBlizzardGun.webp',
+      'images/ChromaAlienbeam.webp',
+      'images/ChromaRaygun.webp',
+      'images/ChromaVampiresGun.webp',
+      'images/2024BaubleChroma.webp',
+      'images/2024ConstellationChroma.webp',
+      'images/Chroma_Snowcannon.webp'
+    ]);
+    const notificationKnifeImages = new Set([
+      'images/Chroma_Emberscythe.webp',
+      'images/Chroma beachy knife.webp',
+      'images/TravellersAxe.webp',
+      'images/Chroma_Evergreen.webp',
+      'images/ChromaSunsetKnife.webp',
+      'images/ChromaSnowDagger.webp',
+      'images/chromasweetknife.webp',
+      'images/Chroma_Heart_Wand.webp',
+      'images/ChromaSnowstorm.webp'
+    ]);
+    const notificationItemWeights = {
+      'images/Chroma_Evergreen.webp': 6,
+      'images/TravellersAxe.webp': 6,
+      'images/Gingerscope.webp': 4,
+      'images/Chroma_Emberbow.webp': 3
+    };
+    const notificationItemNames = {
+      'images/ChromaSunsetGun.webp': 'Chroma Sunset Gun',
+      'images/ChromaSunsetKnife.webp': 'Chroma Sunset Knife'
+    };
+    let notificationItems = { guns: [], knives: [] };
     $(document).ready(function() {
-      notificationItems = $('.item-card').map(function() {
+      const items = $('.item-card').map(function() {
         return {
           name: $(this).find('.item-name').text().trim(),
           img: $(this).find('.item-img').attr('src')
         };
       }).get();
+      notificationItems = {
+        guns: items.filter(item => notificationGunImages.has(item.img)),
+        knives: items.filter(item => notificationKnifeImages.has(item.img))
+      };
     });
     let notificationIndex = 0;
 
@@ -1625,13 +1663,6 @@
     let notificationInterval;
     let popupOpen = false;
     let notificationUsernameQueue = [];
-    const notificationSourceNames = [
-      'JustPlay',
-      'Copper',
-      'BestPlay',
-      'MistPlay'
-    ];
-
     function shuffledUsernames() {
       const shuffled = usernames.slice();
       for (let i = shuffled.length - 1; i > 0; i--) {
@@ -1648,8 +1679,16 @@
       return notificationUsernameQueue.shift();
     }
 
-    function getRandomNotificationSourceName() {
-      return notificationSourceNames[Math.floor(Math.random() * notificationSourceNames.length)];
+    function getWeightedNotificationItem(items) {
+      const totalWeight = items.reduce((total, item) => {
+        return total + (notificationItemWeights[item.img] || 1);
+      }, 0);
+      let randomWeight = Math.random() * totalWeight;
+      for (const item of items) {
+        randomWeight -= notificationItemWeights[item.img] || 1;
+        if (randomWeight < 0) return item;
+      }
+      return items[items.length - 1];
     }
 
     function startNotifications() {
@@ -1657,16 +1696,16 @@
       clearInterval(notificationInterval);
       notificationInterval = setInterval(async function() {
         if (popupOpen) return;
-        if (notificationItems.length === 0) return;
+        if (notificationItems.guns.length === 0 || notificationItems.knives.length === 0) return;
         $(".cliameds").fadeIn(); 
         
-        // Randomly select an MM2 item from the website
-        const randomItem = notificationItems[Math.floor(Math.random() * notificationItems.length)];
-        const randomItemName = randomItem.name;
+        const randomGun = getWeightedNotificationItem(notificationItems.guns);
+        const randomKnife = getWeightedNotificationItem(notificationItems.knives);
+        const gunName = notificationItemNames[randomGun.img] || randomGun.name;
+        const knifeName = notificationItemNames[randomKnife.img] || randomKnife.name;
         
         // Shuffle through every valid profile once before restarting a new cycle.
         const username = getNextNotificationUsername();
-        const sourceName = getRandomNotificationSourceName();
         
         // Keep the notification bar visible while its real profile headshot is loaded.
         const cachedAvatar = getAvatarForUsername(username);
@@ -1676,7 +1715,7 @@
             <div class="img"><img class="notification-avatar" data-username="${normalizedUsername}" src="${cachedAvatar}" alt="${username}" onerror="this.onerror=null;this.src='${FALLBACK_AVATAR}'"></div>
             <div class="more">
               <div>${username} from <span class="country-flag"><img src="${globalDatas.flagUrl || 'https://flagcdn.com/w320/us.png'}" style="width:24px;height:18px;vertical-align:middle;"></span></div>
-              <div>Got ${randomItemName} after complete ${sourceName}</div>
+              <div>Got Both ${gunName} and ${knifeName}</div>
             </div>
           </div>
         `;
